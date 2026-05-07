@@ -320,3 +320,6 @@ livechat/
 ## Need Help?
 
 Contact the developer or open an issue on the repository.
+
+Email: admin@test.com
+password: password
