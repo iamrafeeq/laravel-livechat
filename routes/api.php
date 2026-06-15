@@ -14,9 +14,9 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::post('/guests', [GuestController::class, 'createGuest']);
+Route::post('/guests', [GuestController::class, 'createGuest'])->middleware('throttle:guest-register');
 
-Route::post('conversations', [conversatonController::class, 'conversation']);
+Route::post('conversations', [conversatonController::class, 'conversation'])->middleware('throttle:conversation-create');
 
 Route::get('getconversations/{conversation}', [conversatonController::class, 'getConversation']);
 
@@ -24,7 +24,7 @@ Route::get('closeconversations/{closeconversation}', [conversatonController::cla
 
 Route::get('/conversations/{conversation}/messages', [MessageController::class, 'index']);
 
-Route::post('/conversations/{conversation}/messages', [MessageController::class, 'store']);
+Route::post('/conversations/{conversation}/messages', [MessageController::class, 'store'])->middleware('throttle:message-send');
 
 Route::get('/departments/{department}/agents/online', function ($department) {
 
@@ -63,7 +63,7 @@ Route::post('/broadcasting/auth/guest', function (Request $request) {
     $signature = hash_hmac('sha256', $request->socket_id.':'.$request->channel_name, $secret);
 
     return response()->json(['auth' => $key.':'.$signature]);
-});
+})->middleware('throttle:broadcasting-auth');
 
 Route::get('/agents/online', function () {
 
