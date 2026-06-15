@@ -14,17 +14,14 @@ class Conversation extends Model
         'last_message_at',
     ];
 
-
-
-
     protected $casts = [
         'last_message_at' => 'datetime',
     ];
 
-public function guest()
-{
-    return $this->belongsTo(Guest::class, 'guest_id', 'guest_id');
-}   
+    public function guest()
+    {
+        return $this->belongsTo(Guest::class, 'guest_id', 'guest_id');
+    }
 
     public function department()
     {
@@ -41,4 +38,3 @@ public function guest()
         return $this->hasMany(Message::class);
     }
 }
-

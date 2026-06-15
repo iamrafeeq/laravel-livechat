@@ -8,11 +8,8 @@ use Illuminate\Http\Request;
 
 class GuestController extends Controller
 {
-          public function createGuest(Request $request)
+    public function createGuest(Request $request)
     {
-
-    // human writible code cluade just correct the spill mistake etc 
-
         $request->validate([
             'guest_id' => 'required|string',
         ]);
@@ -30,8 +27,4 @@ class GuestController extends Controller
 
         return response()->json($guest, 201);
     }
-
-
-
-
 }

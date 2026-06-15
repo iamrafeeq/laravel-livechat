@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\UserRole;
 use App\Events\AgentStatusChanged;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
@@ -27,16 +28,16 @@ class AuthenticatedSessionController extends Controller
         try {
             broadcast(new AgentStatusChanged($request->user(), 'online'));
         } catch (\Exception $e) {
-            \Log::warning('Broadcasting unavailable (Reverb offline): ' . $e->getMessage());
+            \Log::warning('Broadcasting unavailable (Reverb offline): '.$e->getMessage());
         }
 
         $role = $request->user()->role;
 
-        if ($role === 'admin') {
+        if ($role === UserRole::Admin) {
             return redirect()->intended(route('admin.dashboard'));
         }
 
-        if ($role === 'agent') {
+        if ($role === UserRole::Agent) {
             return redirect()->intended(route('agent.dashboard'));
         }
 
@@ -52,7 +53,7 @@ class AuthenticatedSessionController extends Controller
             try {
                 broadcast(new AgentStatusChanged($user, 'offline'));
             } catch (\Exception $e) {
-                \Log::warning('Broadcasting unavailable (Reverb offline): ' . $e->getMessage());
+                \Log::warning('Broadcasting unavailable (Reverb offline): '.$e->getMessage());
             }
         }
 

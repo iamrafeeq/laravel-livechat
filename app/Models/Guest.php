@@ -17,8 +17,8 @@ class Guest extends Model
         'metadata' => 'array',
     ];
 
-public function conversations()
-{
-    return $this->hasMany(Conversation::class, 'guest_id', 'guest_id');
-}
+    public function conversations()
+    {
+        return $this->hasMany(Conversation::class, 'guest_id', 'guest_id');
+    }
 }

@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('slug')->unique();
             $table->string('name');
-          $table->json('keywords')->nullable();
-           $table->boolean('is_active')->default(true);
+            $table->json('keywords')->nullable();
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

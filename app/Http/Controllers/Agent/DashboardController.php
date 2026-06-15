@@ -12,16 +12,12 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
 
-        // Re-assert online status after a page refresh
-
-        // (beforeunload sets is_online=false on refresh; login sets it back only on form submit)
-
-        if (!$user->is_online) {
+        if (! $user->is_online) {
             $user->update(['is_online' => true]);
             try {
                 broadcast(new AgentStatusChanged($user, 'online'));
             } catch (\Exception $e) {
-                \Log::warning('Broadcasting unavailable (Reverb offline): ' . $e->getMessage());
+                \Log::warning('Broadcasting unavailable (Reverb offline): '.$e->getMessage());
             }
         }
 
@@ -38,5 +34,4 @@ class DashboardController extends Controller
     }
 }
 
-
-// i know what the code does but this code is ai genrated 
+// i know what the code does but this code is ai genrated

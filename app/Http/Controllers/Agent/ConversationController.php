@@ -19,24 +19,16 @@ class ConversationController extends Controller
         return view('agent.conversations.show', compact('conversation'));
     }
 
-
-
-
     public function claim(Conversation $conversation)
     {
         $conversation->update([
             'assigned_agent_id' => auth()->id(),
-            'status'            => 'open',
+            'status' => 'open',
         ]);
-
-
-
 
         return redirect()->route('agent.conversations.show', $conversation)
             ->with('success', 'Conversation claimed.');
     }
-
-
 
     public function close(Conversation $conversation)
     {
@@ -45,6 +37,5 @@ class ConversationController extends Controller
         return redirect()->route('agent.dashboard')->with('success', 'Conversation closed.');
     }
 }
-
 
 // write by me but  i took help

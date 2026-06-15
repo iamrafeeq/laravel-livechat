@@ -17,6 +17,16 @@
             background: linear-gradient(180deg, #0f172a 0%, #0f1f3d 50%, #0f172a 100%);
         }
 
+        .sidebar-panel {
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .sidebar-panel.sidebar-closed {
+            transform: translateX(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
         /* Active nav glow */
         .nav-active {
             background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
@@ -129,22 +139,16 @@
     </style>
 </head>
 
-<body class="main-bg min-h-screen"
-      x-data="{ open: true }">
+<body class="main-bg min-h-screen">
+    @php($currentRole = auth()->user()->role->value)
 
     <!-- ═══════════════ SIDEBAR ═══════════════ -->
-    <aside x-show="open"
-           x-transition:enter="transition ease-out duration-200"
-           x-transition:enter-start="-translate-x-full opacity-0"
-           x-transition:enter-end="translate-x-0 opacity-100"
-           x-transition:leave="transition ease-in duration-150"
-           x-transition:leave-start="translate-x-0 opacity-100"
-           x-transition:leave-end="-translate-x-full opacity-0"
-           class="sidebar-bg fixed inset-y-0 left-0 w-64 flex flex-col z-30">
+    <aside id="dashboard-sidebar"
+           class="sidebar-bg sidebar-panel sidebar-closed fixed inset-y-0 left-0 w-64 flex flex-col z-30">
 
         <!-- Brand -->
         <div class="flex items-center h-16 px-5 flex-shrink-0 border-b sidebar-sep">
-            <div class="{{ auth()->user()->role === 'admin' ? 'brand-icon' : 'brand-icon-agent' }} w-8 h-8 rounded-xl flex items-center justify-center mr-3 flex-shrink-0">
+            <div class="{{ $currentRole === 'admin' ? 'brand-icon' : 'brand-icon-agent' }} w-8 h-8 rounded-xl flex items-center justify-center mr-3 flex-shrink-0">
                 <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"/>
                     <path d="M15 7v2a4 4 0 01-4 4H9.828l-1.766 1.767c.28.149.599.233.938.233h2l3 3v-3h2a2 2 0 002-2V9a2 2 0 00-2-2h-1z"/>
@@ -154,7 +158,7 @@
                 <span class="text-white font-bold text-sm tracking-tight">LiveChat</span>
                 <div class="text-xs text-slate-500 mono">v2.0</div>
             </div>
-            @if(auth()->user()->role === 'admin')
+            @if($currentRole === 'admin')
                 <span class="ml-auto badge-admin px-2 py-0.5 rounded-md font-semibold uppercase tracking-wider">Admin</span>
             @else
                 <span class="ml-auto badge-agent px-2 py-0.5 rounded-md font-semibold uppercase tracking-wider">Agent</span>
@@ -165,7 +169,7 @@
         <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
             <p class="section-label px-3 mb-3">Main Menu</p>
 
-            @if(auth()->user()->role === 'admin')
+            @if($currentRole === 'admin')
 
                 <!-- Dashboard -->
                 <a href="{{ route('admin.dashboard') }}"
@@ -177,7 +181,7 @@
                     Dashboard
                 </a>
 
-                <!-- Agents -->
+
                 <a href="{{ route('admin.agents.index') }}"
                    class="nav-item {{ request()->routeIs('admin.agents.*') ? 'nav-active' : '' }} flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('admin.agents.*') ? 'text-white' : 'text-slate-400' }}">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -187,7 +191,7 @@
                     Agents
                 </a>
 
-                <!-- Conversations -->
+
                 <a href="{{ route('admin.conversations.index') }}"
                    class="nav-item {{ request()->routeIs('admin.conversations.*') ? 'nav-active' : '' }} flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium {{ request()->routeIs('admin.conversations.*') ? 'text-white' : 'text-slate-400' }}">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -225,12 +229,12 @@
         <!-- User footer -->
         <div class="flex-shrink-0 px-4 py-4 border-t sidebar-sep">
             <div class="flex items-center gap-3">
-                <div class="{{ auth()->user()->role === 'admin' ? 'avatar-admin' : 'avatar-agent' }} w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                <div class="{{ $currentRole === 'admin' ? 'avatar-admin' : 'avatar-agent' }} w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
                 <div class="flex-1 min-w-0">
                     <p class="text-sm font-semibold text-white truncate">{{ auth()->user()->name }}</p>
-                    <p class="text-xs text-slate-500">{{ auth()->user()->role === 'admin' ? 'Administrator' : 'Agent' }}</p>
+                    <p class="text-xs text-slate-500">{{ $currentRole === 'admin' ? 'Administrator' : 'Agent' }}</p>
                 </div>
                 <div class="w-2 h-2 rounded-full bg-emerald-400 online-dot flex-shrink-0"></div>
             </div>
@@ -238,15 +242,15 @@
     </aside>
 
     <!-- ═══════════════ MAIN COLUMN ═══════════════ -->
-    <div class="flex flex-col min-h-screen transition-all duration-200 ease-in-out"
-         :class="open ? 'ml-64' : 'ml-0'">
+    <div id="dashboard-main" class="flex flex-col min-h-screen transition-all duration-200 ease-in-out ml-0">
 
         <!-- Top bar -->
         <header class="topbar sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 flex-shrink-0">
             <div class="flex items-center h-16 px-6 gap-4">
 
                 <!-- Hamburger -->
-                <button @click="open = !open"
+                <button type="button"
+                        id="sidebar-toggle"
                         class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all flex-shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
@@ -278,12 +282,12 @@
                     <div class="relative" x-data="{ dropOpen: false }" @click.outside="dropOpen = false">
                         <button @click="dropOpen = !dropOpen"
                                 class="hidden sm:flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-slate-100 transition-all focus:outline-none">
-                            <div class="{{ auth()->user()->role === 'admin' ? 'avatar-admin' : 'avatar-agent' }} w-8 h-8 rounded-xl flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                            <div class="{{ $currentRole === 'admin' ? 'avatar-admin' : 'avatar-agent' }} w-8 h-8 rounded-xl flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
                                 {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                             </div>
                             <div class="hidden md:block text-left">
                                 <p class="text-sm font-semibold text-slate-700 leading-tight">{{ auth()->user()->name }}</p>
-                                <p class="text-xs text-slate-400">{{ auth()->user()->role === 'admin' ? 'Admin' : 'Agent' }}</p>
+                                <p class="text-xs text-slate-400">{{ $currentRole === 'admin' ? 'Admin' : 'Agent' }}</p>
                             </div>
                             <svg class="w-4 h-4 text-slate-400 hidden md:block transition-transform duration-150"
                                  :class="dropOpen ? 'rotate-180' : ''"
@@ -348,6 +352,36 @@
             @yield('content')
         </main>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebar = document.getElementById('dashboard-sidebar');
+            const main = document.getElementById('dashboard-main');
+            const toggle = document.getElementById('sidebar-toggle');
+
+            if (!sidebar || !main || !toggle) return;
+
+            const setSidebarOpen = (isOpen) => {
+                sidebar.classList.toggle('sidebar-closed', !isOpen);
+                main.classList.toggle('ml-64', isOpen);
+                main.classList.toggle('ml-0', !isOpen);
+                toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            };
+
+            toggle.setAttribute('aria-controls', 'dashboard-sidebar');
+            toggle.setAttribute('aria-expanded', 'false');
+
+            toggle.addEventListener('click', () => {
+                setSidebarOpen(sidebar.classList.contains('sidebar-closed'));
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    setSidebarOpen(false);
+                }
+            });
+        });
+    </script>
 
     @stack('scripts')
 </body>

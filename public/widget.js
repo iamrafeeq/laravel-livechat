@@ -622,18 +622,18 @@ echoInstance
         const savedConvId = localStorage.getItem('cw_conversation_id');
         if (savedConvId) {
             conversationId = savedConvId;
-            guestToken = localStorage.getItem('cw_guest_token');
+            guestToken     = localStorage.getItem('cw_guest_token');
 
             const history = await fetchHistory();
 
             if (history === null) {
-                // Conversation no longer exists — clear stale data and start fresh
                 localStorage.removeItem('cw_conversation_id');
+                localStorage.removeItem('cw_guest_token');
                 conversationId = null;
             } else {
                 showChatScreen();
                 connectEcho();
-                history.forEach(msg => appendMessage(msg.body, msg.sender_type));
+                (history.data || []).forEach(msg => appendMessage(msg.body, msg.sender_type));
             }
         }
         setInterval(checkAvailability, 60000);

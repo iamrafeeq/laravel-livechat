@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class AdminSeeder extends Seeder
@@ -16,9 +16,9 @@ class AdminSeeder extends Seeder
         User::firstOrCreate(
             ['email' => 'admin@test.com'],
             [
-                'name'      => 'Admin',
-                'password'  => bcrypt('password'),
-                'role'      => 'admin',
+                'name' => 'Admin',
+                'password' => bcrypt('password'),
+                'role' => UserRole::Admin,
                 'is_online' => false,
             ]
         );

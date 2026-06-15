@@ -3,7 +3,6 @@
 namespace App\Events;
 
 use App\Models\Message;
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
@@ -18,7 +17,7 @@ class MessageSent implements ShouldBroadcastNow
 
     public function broadcastOn(): PrivateChannel
     {
-        return new PrivateChannel ("conversation.{$this->message->conversation_id}");
+        return new PrivateChannel("conversation.{$this->message->conversation_id}");
     }
 
     public function broadcastAs(): string
@@ -26,23 +25,22 @@ class MessageSent implements ShouldBroadcastNow
         return 'message.sent';
     }
 
-    // i wrote the code but got lots of error then use cluade 
+    // i wrote the code but got lots of error then use cluade
 
     public function broadcastWith(): array
     {
         return [
-            'id'              => $this->message->id,
+            'id' => $this->message->id,
 
             'conversation_id' => $this->message->conversation_id,
 
-            'sender_type'     => $this->message->sender_type,
+            'sender_type' => $this->message->sender_type,
 
-            'sender_id'       => $this->message->sender_id,
+            'sender_id' => $this->message->sender_id,
 
+            'body' => $this->message->body,
 
-            'body'            => $this->message->body,
-
-            'created_at'      => $this->message->created_at,
+            'created_at' => $this->message->created_at,
         ];
     }
 }

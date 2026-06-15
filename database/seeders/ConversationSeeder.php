@@ -14,22 +14,22 @@ class ConversationSeeder extends Seeder
 
         DB::table('conversations')->insert([
             [
-                'guest_id'          => $guestIds[0],
-                'department_id'     => $departmentId,
+                'guest_id' => $guestIds[0],
+                'department_id' => $departmentId,
                 'assigned_agent_id' => null,
-                'status'            => 'open',
-                'last_message_at'   => null,
-                'created_at'        => now(),
-                'updated_at'        => now(),
+                'status' => 'open',
+                'last_message_at' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
             ],
             [
-                'guest_id'          => $guestIds[1] ?? $guestIds[0],
-                'department_id'     => $departmentId,
+                'guest_id' => $guestIds[1] ?? $guestIds[0],
+                'department_id' => $departmentId,
                 'assigned_agent_id' => null,
-                'status'            => 'open',
-                'last_message_at'   => null,
-                'created_at'        => now(),
-                'updated_at'        => now(),
+                'status' => 'open',
+                'last_message_at' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
             ],
         ]);
     }

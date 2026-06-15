@@ -14,23 +14,20 @@ class MessageRouter
         //
     }
 
+    public function detectDepartment(string $message): string
+    {
+        $departments = Department::all();
 
- public function detectDepartment(string $message): string
-{
-    $departments = Department::all();
-    
-    $message = strtolower($message);
+        $message = strtolower($message);
 
-    foreach ($departments as $department) {
-        foreach ($department->keywords as $keyword) {
-            if (str_contains($message, $keyword)) {
-                return $department->slug;
+        foreach ($departments as $department) {
+            foreach ($department->keywords as $keyword) {
+                if (str_contains($message, $keyword)) {
+                    return $department->slug;
+                }
             }
         }
+
+        return 'general';
     }
-
-    return 'general';
-}
-
-
 }

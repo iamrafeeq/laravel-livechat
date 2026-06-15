@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('conversations', function (Blueprint $table) {
             $table->id();
-      
+
             $table->string('guest_id');
             $table->foreign('guest_id')->references('guest_id')->on('guests')->onDelete('cascade'); // optional
             $table->foreignId('department_id')->constrained()->onDelete('cascade');

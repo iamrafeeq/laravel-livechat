@@ -29,7 +29,7 @@ class AgentStatusChanged implements ShouldBroadcastNow
 
         $channels = $this->agent->departments
 
-            ->map(fn($dept) => new PresenceChannel("department.{$dept->id}"))
+            ->map(fn ($dept) => new PresenceChannel("department.{$dept->id}"))
             ->all();
 
         $channels[] = new PrivateChannel('admin.status');
@@ -45,12 +45,10 @@ class AgentStatusChanged implements ShouldBroadcastNow
     public function broadcastWith(): array
     {
         return [
-            'id'     => $this->agent->id,
+            'id' => $this->agent->id,
 
+            'name' => $this->agent->name,
 
-            'name'   => $this->agent->name,
-
-            
             'status' => $this->status,
         ];
     }

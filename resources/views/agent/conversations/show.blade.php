@@ -237,11 +237,13 @@ function chatRoom(conversationId) {
         init() {
             this.$nextTick(() => this.scrollToBottom());
 
+            if (!window.Echo) return;
+
             window.Echo.private('conversation.{{ $conversation->id }}')
                 .listen('.message.sent', (data) => {
-                    this.newMessages.push(data);
-                    this.$nextTick(() => this.scrollToBottom());
                     if (data.sender_type === 'guest') {
+                        this.newMessages.push(data);
+                        this.$nextTick(() => this.scrollToBottom());
                         NotificationManager.notify(data);
                     }
                 });
@@ -254,17 +256,31 @@ function chatRoom(conversationId) {
             this.sending = true;
             this.body = '';
 
-            await fetch(`/agent/conversations/${conversationId}/messages`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                },
-                body: JSON.stringify({ body: text }),
-            });
+            try {
+                const response = await fetch(`/agent/conversations/${conversationId}/messages`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({ body: text }),
+                });
 
-            this.sending = false;
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Message could not be sent.');
+                }
+
+                this.newMessages.push(data.data);
+                this.$nextTick(() => this.scrollToBottom());
+            } catch (error) {
+                this.body = text;
+                alert(error.message || 'Message could not be sent.');
+            } finally {
+                this.sending = false;
+            }
         },
 
         scrollToBottom() {

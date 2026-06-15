@@ -3,52 +3,43 @@
 namespace App\Http\Controllers\Livechat;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ConversationResource;
 use App\Models\Conversation;
 use App\Models\Department;
 use App\Models\Guest;
-use Illuminate\Http\Request;
 use App\Services\MessageRouter;
-use App\Events\MessageSent;
+use Illuminate\Http\Request;
+
 // use App\Models\Department;
 class conversatonController extends Controller
 {
-
-// wrote by me and just some error solved by cluade
+    // wrote by me and just some error solved by cluade
 
     public function conversation(Request $request)
     {
-
         $request->validate([
-            'guest_id'      => 'required|string|exists:guests,guest_id',
-
+            'guest_id' => 'required|string|exists:guests,guest_id',
             'first_message' => 'required|string|max:5000',
         ]);
 
-
-        $router     = new MessageRouter();
-        $slug       = $router->detectDepartment($request->first_message);
-
+        $router = new MessageRouter;
+        $slug = $router->detectDepartment($request->first_message);
 
         $department = Department::where('slug', $slug)->first();
-
-
-
-
-
         $existing = Conversation::where('guest_id', $request->guest_id)
-
 
             ->where('status', '!=', 'closed')
             ->first();
 
         if ($existing) {
+            $token = hash_hmac('sha256', $existing->id . ':' . $request->guest_id, config('app.key'));
+
             return response()->json([
-                'conversation' => $existing,
+                'conversation' => new ConversationResource($existing),
                 'message'      => null,
+                'guest_token'  => $token,
             ], 200);
         }
-
-
 
         $conversation = Conversation::create([
             'guest_id'          => $request->guest_id,
@@ -58,36 +49,21 @@ class conversatonController extends Controller
             'last_message_at'   => now(),
         ]);
 
-
         $message = $conversation->messages()->create([
             'sender_type' => 'guest',
             'sender_id'   => $request->guest_id,
             'body'        => $request->first_message,
         ]);
 
-
-        $token = \Illuminate\Support\Str::random(40);
-
-
-        cache()->put("guest_token_{$conversation->id}_{$request->guest_id}", $token, 86400);
-
+        $token = hash_hmac('sha256', $conversation->id . ':' . $request->guest_id, config('app.key'));
 
         return response()->json([
-            'conversation' => $conversation,
+            'conversation' => new ConversationResource($conversation),
             'message'      => $message,
             'guest_token'  => $token,
         ], 201);
+
     }
-
-
-
-
-
-
-
-
-
-
 
     public function getConversation(Request $request, Conversation $conversation)
     {
@@ -103,11 +79,8 @@ class conversatonController extends Controller
             ], 403);
         }
 
-        return response()->json([
-            'conversation' => $conversation,
-        ], 200);
+        return new ConversationResource($conversation->load('department', 'assignedAgent'));
     }
-
 
     public function closeConversation(Request $request, Conversation $closeconversation)
     {
@@ -120,13 +93,12 @@ class conversatonController extends Controller
         if ($closeconversation->guest_id !== $guest->id) {
 
             return response()->json([
-                
+
                 'message' => 'Unauthorized access to conversation',
             ], 403);
         }
 
         $closeconversation->update(['status' => 'closed']);
-
 
         return response()->json([
             'message' => 'Conversation closed successfully',

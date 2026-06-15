@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\UserRole;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,11 +18,11 @@ class RedirectIfAuthenticated
             if (Auth::guard($guard)->check()) {
                 $role = Auth::guard($guard)->user()->role;
 
-                if ($role === 'admin') {
+                if ($role === UserRole::Admin) {
                     return redirect()->route('admin.dashboard');
                 }
 
-                if ($role === 'agent') {
+                if ($role === UserRole::Agent) {
                     return redirect()->route('agent.dashboard');
                 }
 

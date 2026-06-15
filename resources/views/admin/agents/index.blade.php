@@ -50,8 +50,8 @@
 
                         <td class="px-6 py-4">
                             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold
-                                         {{ $agent->role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700' }}">
-                                {{ ucfirst($agent->role) }}
+                                         {{ $agent->role->value === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700' }}">
+                                {{ ucfirst($agent->role->value) }}
                             </span>
                         </td>
 
